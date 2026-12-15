@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#153e35">
+  <title>SMART FARM | Lab 3.1 + 3.2</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="login-art">
+      <div class="login-brand-mark">SF</div>
+      <p class="eyebrow">IOT MANAGEMENT PLATFORM</p>
+      <h1>SMART FARM<br><span>& ADVERTISING</span></h1>
+      <p class="login-lead">Giám sát nông trại thông minh và quản lý bảng quảng cáo từ xa trong cùng một hệ thống.</p>
+      <div class="login-feature-list">
+        <span>✓ Giám sát cảm biến thời gian thực</span>
+        <span>✓ Điều khiển thiết bị qua MQTT</span>
+        <span>✓ Quản lý người dùng và quảng cáo</span>
+      </div>
+    </div>
+    <div class="login-panel-wrap">
+      <form id="loginForm" class="login-panel">
+        <div class="eyebrow green">WELCOME BACK</div>
+        <h2>Đăng nhập hệ thống</h2>
+        <p class="muted">Sử dụng tài khoản được cấp để tiếp tục.</p>
+        <label for="loginUsername">Tên đăng nhập</label>
+        <input id="loginUsername" name="username" autocomplete="username" required placeholder="Nhập tên đăng nhập">
+        <label for="loginPassword">Mật khẩu</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu">
+        <button class="btn primary full" type="submit">Đăng nhập <span>→</span></button>
+        <p id="loginMessage" class="form-message" role="status"></p>
+        <div class="demo-credentials">
+          <strong>Tài khoản dùng thử</strong>
+          <div>Admin: <code>admin</code> / <code>Admin@12345</code></div>
+          <div>User: <code>demo</code> / <code>Demo@12345</code></div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><div class="brand-icon">SF</div><div><strong>SMART FARM</strong><small>LAB 3.1 + 3.2</small></div></div>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Điều hướng chính">
+        <button class="nav-item active" data-page="overview"><span class="nav-symbol">▦</span>Tổng quan</button>
+        <button class="nav-item" data-page="advertising"><span class="nav-symbol">▤</span>Quản lý quảng cáo</button>
+        <button id="usersNav" class="nav-item hidden" data-page="users"><span class="nav-symbol">♙</span>Quản lý người dùng</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-status"><i id="sideStatusDot"></i><div><strong id="sideStatusTitle">Đang chờ ESP32</strong><small id="sideStatusSub">MQTT chưa có dữ liệu</small></div></div>
+        <div class="sidebar-foot">SMART FARM PROJECT<br>WOKWI · ESP32 · MQTT</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><div class="eyebrow green">IOT CONTROL CENTER</div><h1 id="pageTitle">Tổng quan hệ thống</h1></div>
+        <div class="top-actions">
+          <div class="connection-chip"><i id="connectionDot"></i><span id="connectionText">Đang kiểm tra...</span></div>
+          <div class="user-menu">
+            <div class="avatar" id="userAvatar">U</div>
+            <div class="user-meta"><strong id="userName">Người dùng</strong><small id="userRole">USER</small></div>
+            <button id="changePasswordBtn" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">⚙</button>
+            <button id="logoutBtn" class="btn outline small">Đăng xuất</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section id="overviewPage" class="page-section">
+          <div class="welcome-row">
+            <div><h2>Giám sát nông trại</h2><p>Theo dõi dữ liệu cảm biến và trạng thái thiết bị từ ESP32 trên Wokwi.</p></div>
+            <div class="updated-box">Cập nhật lần cuối<strong id="lastUpdate">Chưa có dữ liệu</strong></div>
+          </div>
+          <div class="section-title-row"><div><h3>Thông số môi trường</h3><p>Dữ liệu được gửi từ ESP32 qua MQTT</p></div><span class="live-tag"><i></i> LIVE DATA</span></div>
+          <div class="sensor-grid">
+            <article class="sensor-card temp"><div class="sensor-head"><span>Nhiệt độ</span><span>🌡️</span></div><div class="metric"><strong id="temperature">--</strong><small>°C</small></div><div class="sensor-foot">Cảm biến DHT22</div></article>
+            <article class="sensor-card humidity"><div class="sensor-head"><span>Độ ẩm không khí</span><span>💧</span></div><div class="metric"><strong id="humidity">--</strong><small>%</small></div><div class="sensor-foot">Cảm biến DHT22</div></article>
+            <article class="sensor-card soil"><div class="sensor-head"><span>Độ ẩm đất</span><span>🌱</span></div><div class="metric"><strong id="soil">--</strong><small>%</small></div><div class="sensor-foot">Biến trở mô phỏng</div></article>
+            <article class="sensor-card light"><div class="sensor-head"><span>Ánh sáng</span><span>☀️</span></div><div class="metric"><strong id="light">--</strong><small>%</small></div><div class="sensor-foot">Cảm biến LDR</div></article>
+            <article class="sensor-card water"><div class="sensor-head"><span>Khoảng cách nước</span><span>🚰</span></div><div class="metric"><strong id="waterDistance">--</strong><small>cm</small></div><div class="sensor-foot">Cảm biến HC-SR04</div></article>
+          </div>
+
+          <div class="section-title-row controls-title"><div><h3>Điều khiển thiết bị</h3><p>Điều khiển trực tiếp hoặc để ESP32 tự vận hành</p></div><span id="modePill" class="mode-pill">AUTO MODE</span></div>
+          <div class="control-layout">
+            <article class="mode-card"><div><span class="card-kicker">OPERATING MODE</span><h4>Chế độ vận hành</h4><p id="modeHint">Thiết bị đang hoạt động theo dữ liệu cảm biến.</p></div><div class="mode-switch"><button id="autoBtn" class="mode-btn active">AUTO</button><button id="manualBtn" class="mode-btn">MANUAL</button></div><small class="helper-text">Chỉ Admin được phép điều khiển thiết bị nông trại.</small></article>
+            <div class="device-grid">
+              <article class="device-card"><div class="device-icon pump-icon">▤</div><div class="device-info"><strong>Máy bơm</strong><small id="pumpState">Đang tắt</small></div><button class="toggle" data-device="pump" aria-label="Bật tắt máy bơm"><span></span></button></article>
+              <article class="device-card"><div class="device-icon fan-icon">✥</div><div class="device-info"><strong>Quạt</strong><small id="fanState">Đang tắt</small></div><button class="toggle" data-device="fan" aria-label="Bật tắt quạt"><span></span></button></article>
+              <article class="device-card"><div class="device-icon lamp-icon">✧</div><div class="device-info"><strong>Đèn</strong><small id="lightState">Đang tắt</small></div><button class="toggle" data-device="light" aria-label="Bật tắt đèn"><span></span></button></article>
+            </div>
+          </div>
+          <div id="notice" class="notice" role="status">Đang khởi tạo...</div>
+
+          <div class="section-title-row history-title"><div><h3>Lịch sử cảm biến</h3><p>180 mẫu gần nhất trong bộ nhớ máy chủ</p></div></div>
+          <div class="charts-grid">
+            <article class="chart-card"><h4>Nhiệt độ <span>°C</span></h4><canvas id="temperatureChart"></canvas></article>
+            <article class="chart-card"><h4>Độ ẩm không khí <span>%</span></h4><canvas id="humidityChart"></canvas></article>
+            <article class="chart-card"><h4>Độ ẩm đất <span>%</span></h4><canvas id="soilChart"></canvas></article>
+          </div>
+        </section>
+
+        <section id="advertisingPage" class="page-section hidden">
+          <div class="welcome-row"><div><h2>Quản lý bảng quảng cáo</h2><p>Cập nhật nội dung từ máy tính hoặc điện thoại đến OLED quảng cáo 0x3D.</p></div><span class="lab-tag">LAB 3.2</span></div>
+          <div class="ad-layout">
+            <article class="panel ad-editor">
+              <div class="panel-heading"><div><span class="card-kicker">ADVERTISEMENT MANAGER</span><h3>Nội dung quảng cáo</h3></div><span id="adBoardBadge" class="board-badge">FARM-AD-01</span></div>
+              <div id="noBoardMessage" class="empty-state hidden">Tài khoản này chưa được Admin cấp bảng quảng cáo. Vui lòng liên hệ quản trị viên.</div>
+              <form id="adForm">
+                <input id="adBoardId" type="hidden">
+                <label for="adContent">Nội dung hiển thị</label>
+                <textarea id="adContent" maxlength="160" rows="3" placeholder="Nhập nội dung quảng cáo..." required></textarea>
+                <div class="field-meta"><span>OLED hỗ trợ tối đa 160 ký tự</span><strong><span id="adCharCount">0</span>/160</strong></div>
+                <div class="form-grid two">
+                  <div><label for="adSpeed">Tốc độ chữ chạy</label><div class="range-line"><input id="adSpeed" type="range" min="10" max="300" step="5" value="40"><strong id="adSpeedValue">40 ms</strong></div><small class="field-help">Số ms càng nhỏ, chữ chạy càng nhanh.</small></div>
+                  <div><label for="adTextSize">Kích thước chữ</label><select id="adTextSize"><option value="1">Nhỏ – 1x</option><option value="2" selected>Vừa – 2x</option><option value="3">Lớn – 3x</option><option value="4">Rất lớn – 4x</option></select></div>
+                  <div><label for="adBrightness">Độ sáng</label><div class="range-line"><input id="adBrightness" type="range" min="0" max="100" step="5" value="100"><strong id="adBrightnessValue">100%</strong></div></div>
+                  <div class="switch-field"><div><label for="adScroll">Chạy chữ ngang</label><small class="field-help">Tự cuộn nội dung trên màn hình.</small></div><label class="check-switch"><input id="adScroll" type="checkbox" checked><span></span></label></div>
+                </div>
+                <div class="ad-on-row"><div><strong>Trạng thái bảng quảng cáo</strong><small>Tắt để xóa nội dung khỏi màn hình OLED 0x3D.</small></div><label class="check-switch"><input id="adOn" type="checkbox" checked><span></span></label></div>
+                <button id="saveAdBtn" class="btn primary full" type="submit">Lưu và gửi đến ESP32 <span>→</span></button>
+                <p id="adMessage" class="form-message" role="status"></p>
+              </form>
+            </article>
+            <div class="ad-side-column">
+              <article class="panel preview-panel"><div class="panel-heading"><div><span class="card-kicker">DISPLAY PREVIEW</span><h3>Xem trước nội dung</h3></div><span class="display-status"><i></i> OLED 0x3D</span></div><div class="oled-preview"><div class="oled-preview-bar"><span>FARM-AD</span><span>W+ M+</span></div><div id="adPreviewText" class="oled-preview-text">WELCOME TO SMART FARM</div><div class="oled-preview-footer">128 × 64 · SSD1306</div></div><p class="preview-note">Bản xem trước mang tính minh họa. Hiển thị thực tế phụ thuộc cỡ chữ và trạng thái OLED.</p></article>
+              <article class="panel board-info-panel"><span class="card-kicker">DEVICE INFORMATION</span><h3>Thiết bị quảng cáo</h3><div class="info-row"><span>Mã bảng</span><strong id="adBoardKeyInfo">FARM-AD-01</strong></div><div class="info-row"><span>Màn hình</span><strong>SSD1306 · 0x3D</strong></div><div class="info-row"><span>Người phụ trách</span><strong id="adOwnerInfo">--</strong></div><div class="info-row"><span>Cập nhật gần nhất</span><strong id="adUpdatedInfo">--</strong></div><div class="info-row"><span>Nội dung đang hiển thị</span><strong id="adDeviceContent">Chưa có dữ liệu</strong></div></article>
+            </div>
+          </div>
+        </section>
+
+        <section id="usersPage" class="page-section hidden">
+          <div class="welcome-row"><div><h2>Quản lý người dùng</h2><p>Tạo tài khoản, khóa/mở tài khoản và cấp quyền quản lý bảng quảng cáo.</p></div><span class="admin-tag">ADMIN ONLY</span></div>
+          <div class="users-layout">
+            <article class="panel create-user-panel"><div class="panel-heading"><div><span class="card-kicker">USER ACCESS</span><h3>Tạo tài khoản mới</h3></div><span class="plus-mark">＋</span></div>
+              <form id="createUserForm"><label for="newDisplayName">Tên người dùng</label><input id="newDisplayName" required maxlength="60" placeholder="Ví dụ: Nguyễn Văn A"><label for="newUsername">Tên đăng nhập</label><input id="newUsername" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_.-]+" placeholder="nguyenvana"><label for="newUserPassword">Mật khẩu ban đầu</label><input id="newUserPassword" type="password" required minlength="8" placeholder="Ít nhất 8 ký tự"><button class="btn primary full" type="submit">Tạo tài khoản</button><p id="createUserMessage" class="form-message" role="status"></p></form>
+              <div class="permission-note"><strong>Quyền User</strong><p>Người dùng chỉ được chỉnh sửa nội dung bảng quảng cáo do Admin cấp. Không được điều khiển máy bơm, quạt hoặc đèn nông trại.</p></div>
+            </article>
+            <article class="panel user-list-panel"><div class="panel-heading"><div><span class="card-kicker">ACCESS CONTROL</span><h3>Danh sách tài khoản</h3></div><button id="reloadUsersBtn" class="btn outline small">Làm mới</button></div><div class="table-wrap"><table class="user-table"><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Bảng quảng cáo</th><th>Thao tác</th></tr></thead><tbody id="usersTableBody"><tr><td colspan="5" class="table-empty">Đang tải tài khoản...</td></tr></tbody></table></div><p id="usersMessage" class="form-message" role="status"></p></article>
+          </div>
+        </section>
+      </div>
+      <footer class="main-footer">SMART FARM + ADVERTISING MANAGEMENT · ESP32 · WOKWI · MQTT</footer>
+    </main>
+  </div>
+
+  <div id="passwordModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+    <form id="passwordForm" class="modal-card"><button type="button" class="modal-close" id="closePasswordModal" aria-label="Đóng">×</button><span class="card-kicker">ACCOUNT SECURITY</span><h3 id="passwordModalTitle">Đổi mật khẩu</h3><label for="oldPassword">Mật khẩu hiện tại</label><input id="oldPassword" type="password" required><label for="newPassword">Mật khẩu mới</label><input id="newPassword" type="password" minlength="8" required><label for="confirmPassword">Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" minlength="8" required><button class="btn primary full" type="submit">Cập nhật mật khẩu</button><p id="passwordMessage" class="form-message" role="status"></p></form>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
